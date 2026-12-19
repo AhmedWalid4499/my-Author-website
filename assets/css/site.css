@@ -602,7 +602,8 @@ a { color: var(--gold-deep); }
     var(--cream);
 }
 
-/* Slow breathing halo — pure CSS, no canvas or rAF loop. */
+/* A still halo. It used to breathe on a 17s loop, which is the one
+   thing a decorative glow should not do. */
 .hero__glow {
   position: absolute;
   z-index: -1;
@@ -613,7 +614,6 @@ a { color: var(--gold-deep); }
   translate: -50% -50%;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(200, 145, 90, .2) 0%, transparent 70%);
-  animation: glow-pulse 17s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -945,8 +945,6 @@ a { color: var(--gold-deep); }
 /* 11. About ======================================================= */
 
 /* Two offset hairline frames — the "pinned photograph" motif. */
-@media (max-width: 720px) {
-  }
 
 
 /* 12. Keep in touch =============================================== */
@@ -1281,10 +1279,6 @@ a { color: var(--gold-deep); }
 
 
 
-@keyframes glow-pulse {
-  0%, 100% { opacity: .66; }
-  50%      { opacity: .94; }
-}
 
 @keyframes kana-drift {
   0%, 100% { translate: 0 -50%; }
@@ -1806,7 +1800,7 @@ a { color: var(--gold-deep); }
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: rgba(240, 207, 160, .85);
+  color: #f0cfa0;
 }
 
 .result__actions { justify-content: center; margin-top: var(--space-lg); }

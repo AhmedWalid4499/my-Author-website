@@ -17,3 +17,6 @@ tools/admin/out/
 
 # Hallmark redesign records and before/after screenshots.
 .hallmark/
+
+# Dr. Unslopovich visit records and wiring snapshots.
+.unslop-anything/
