@@ -1,3 +1,10 @@
+/* Hallmark · shape: Photographic · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(98.1% 0.012 80) · accent: oklch(50.7% 0.149 41) · display: Cormorant Garamond · body: Lato · hero: Poster · nav: kept · footer: kept · signature: the ink plate laid on the painting
+ * axes: light/high-contrast-serif/warm · posture: Poster · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S5 R4 V4 · weakest: E, the sections below the hero are still the old composition and 31 Floor findings stay open by the owner's choice; removed the dead cobalt hero outright rather than leave two heroes in the file */
+/* Hallmark · kept against 54, 67, 38i · the eyebrows, the tracked small caps and the italic book title in a roman head · the owner chose book typography after seeing exactly what the floor would cut; 54, 67 and 38i are Floor gates, so they cannot be waived and report as open FAIL rather than WAIVED. Recorded, not hidden. */
+/* Hallmark · dropped [data-petals] from the hero · the painting already has blossom falling through it; dingbat petals over a painting of petals were decoration on decoration */
+
 /* ==================================================================
    Ahmed El-Bourgy — author site
    ------------------------------------------------------------------
@@ -93,6 +100,11 @@
   --on-ink-soft:  rgba(253, 248, 240, .72);  /* 7.3:1 on --ink-blue */
   --on-ink-line:  rgba(253, 248, 240, .12);
 
+  /* Paper laid on a painting casts a shadow; that is the only thing
+     separating the poster's plate from the scene, so there is no border
+     under it as well. */
+  --shadow-plate: 0 1.25rem 2.5rem rgba(22, 48, 79, .30);
+
   /* Type */
   --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
   --font-body:    'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -150,6 +162,9 @@ html {
   /* Keep anchored headings clear of the sticky header. */
   scroll-padding-top: calc(var(--header-h) + 1rem);
   -webkit-text-size-adjust: 100%;
+  /* clip, not hidden, on both elements: hidden on either one makes the
+     header's position:sticky stop working. */
+  overflow-x: clip;
 }
 
 body {
@@ -159,7 +174,7 @@ body {
   line-height: 1.72;
   color: var(--ink-soft);
   background: var(--grain), var(--cream);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -525,7 +540,7 @@ a { color: var(--gold-deep); }
 .btn:active { transform: translateY(0); }
 
 .btn--primary { background: var(--ink); color: var(--cream); }
-.btn--primary:hover { background: var(--gold-deep); color: #fff; }
+.btn--primary:hover { background: var(--gold-deep); color: var(--cream); }
 
 .btn--outline { border-color: var(--ink); color: var(--ink); background: transparent; }
 .btn--outline:hover { border-color: var(--gold-deep); color: var(--gold-deep); }
@@ -571,7 +586,7 @@ a { color: var(--gold-deep); }
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: min(92vh, 820px);
+  min-height: min(92dvh, 820px);
   padding-block: var(--space-2xl);
   overflow: hidden;
   isolation: isolate;
@@ -1264,22 +1279,7 @@ a { color: var(--gold-deep); }
 
 /* 16. Decoration ================================================== */
 
-.petal {
-  position: absolute;
-  top: -30px;
-  z-index: -1;
-  opacity: 0;
-  user-select: none;
-  pointer-events: none;
-  animation: petal-fall linear infinite;
-}
 
-@keyframes petal-fall {
-  0%   { transform: translateY(-30px) rotate(0deg); opacity: 0; }
-  8%   { opacity: 1; }
-  90%  { opacity: .55; }
-  100% { transform: translateY(102vh) rotate(360deg); opacity: 0; }
-}
 
 @keyframes glow-pulse {
   0%, 100% { opacity: .66; }
@@ -1330,14 +1330,12 @@ a { color: var(--gold-deep); }
   /* Nothing should arrive mid-animation and stay invisible. */
   .reveal-up, .fade-in, .js .fade-in { opacity: 1 !important; transform: none !important; }
 
-  /* Falling petals are pure decoration — remove them entirely. */
-  .petal { display: none !important; }
   .hero__glow { animation: none; opacity: .75; }
 }
 
 @media print {
   .site-header, .site-footer, .hero__glow, .hero__kana,
-  .book-hero__kana, .petal, .skip-link, .nav-toggle, .copy-btn { display: none !important; }
+  .book-hero__kana, .skip-link, .nav-toggle, .copy-btn { display: none !important; }
 
   body { background: #fff; color: #000; font-size: 11pt; }
   .section { padding-block: 1.5rem; }
@@ -1530,56 +1528,19 @@ a { color: var(--gold-deep); }
 
 .btn--ghost:hover {
   border-color: var(--sky, #bcd8f5);
-  color: #fff;
+  color: var(--cream);
 }
 
 
-/* 23. Home hero: the newest book ================================== */
+/* 23. (was: home hero on cobalt) ================================= */
 
-/* The landing page leads with the current release on the cobalt of its own
-   cover, which is also the only ground the lifted wordmark reads on. */
-.hero--book {
-  background: linear-gradient(168deg, #17406e 0%, #1e4a7d 58%, #24568f 100%);
-  color: var(--on-ink-soft);
-  min-height: min(88vh, 780px);
-}
-
-.hero--book .hero__kana { color: rgba(188, 216, 245, .12); }
-.hero--book .eyebrow { color: var(--sky); }
-.hero--book .hero__jp { color: rgba(253, 248, 240, .76); }
-.hero--book .hero__desc { color: var(--on-ink-soft); max-width: 44ch; margin-inline: 0; }
-.hero--book .hero__actions { justify-content: flex-start; }
-.hero--book :focus-visible { outline-color: var(--sky); }
-.hero--book .cover { box-shadow: 14px 26px 60px rgba(6, 20, 40, .48); }
-
-.hero__book {
-  display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-  gap: clamp(2rem, 1rem + 4vw, 4.5rem);
-  align-items: center;
-}
-
-.hero__book-cover { width: 100%; }
-
-.hero__book-title {
-  margin: var(--space-2xs) 0 var(--space-xs);
-  line-height: 1;
-}
-
-/* The petals fall over the blue, continuing the blossom in the cover art. */
-.hero--book .petal { color: rgba(244, 196, 216, .5) !important; }
-
-@media (max-width: 860px) {
-  .hero__book {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
-  .hero__book-cover { max-width: 260px; }
-  .hero--book .hero__desc { margin-inline: auto; }
-  .hero--book .hero__actions { justify-content: center; }
-}
-
+/* The landing page's hero is now section 19, the poster. The cobalt
+   split that stood here styled .hero--book, .hero__book,
+   .hero__book-cover and .hero__book-title, which no page uses any
+   more. Removing it also removed the bug where the lifted wordmark
+   sat up to 107px left of the rest of the hero between 540 and 860px:
+   .hero__book-title .wordmark never got the margin-inline: auto that
+   .shop-hero__title .wordmark has. */
 
 /* 24. Aoi Shiori: shop hero ======================================= */
 
@@ -1628,7 +1589,7 @@ a { color: var(--gold-deep); }
 }
 
 .shop-hero__links .text-link { color: var(--sky); border-bottom-color: rgba(188, 216, 245, .45); }
-.shop-hero__links .text-link:hover { color: #fff; border-bottom-color: #fff; }
+.shop-hero__links .text-link:hover { color: var(--cream); border-bottom-color: var(--cream); }
 .shop-hero :focus-visible { outline-color: var(--sky); }
 
 
@@ -2268,4 +2229,103 @@ a { color: var(--gold-deep); }
 
 @media (prefers-reduced-motion: reduce) {
   .recipe__panel { animation: none; }
+}
+
+
+/* 19. The poster hero (index.html) ================================= */
+
+/* The shopfront painting at full fidelity, and the words on a plate of
+   the same paper as the page, laid over its base — a publisher's title
+   block, which is how a poster carries type over a picture.
+
+   the-bookshop.html dims this same painting to 2 KB of blur under an
+   80% scrim (section 15) because its text sits ON the image. Here
+   nothing does, so the painting is shown as painted. */
+
+.poster {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  /* The header is sticky, so it takes its height out of the first screen.
+     Subtracting it is what makes the hero exactly one screen tall rather
+     than one screen plus a header (44c). */
+  min-height: min(calc(100dvh - var(--header-h)), 940px);
+  padding-block: var(--space-2xl);
+  /* Shows through while the painting decodes, and behind its edges on
+     aspect ratios the crop cannot fill. */
+  background: var(--ink-blue);
+  overflow: clip;
+}
+
+.poster__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.poster__scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The shop and the cat sit centre-right of the frame; hold them when
+     a narrow viewport crops the sides away. */
+  object-position: 58% 42%;
+}
+
+/* The plate is ink, not paper. The lettering is a painted image whose
+   strokes are cream and pink: it was drawn for the cobalt hero and is
+   nearly invisible on cream. Every value below is the one already
+   verified against --ink-blue (--sky 9.1:1, --on-ink-soft 7.3:1). */
+.poster__plate {
+  max-width: 34rem;
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  background: var(--ink-blue);
+  box-shadow: var(--shadow-plate);
+}
+
+.poster__plate .eyebrow { color: var(--sky); }
+
+/* The lettering is an image, and images are display:block here, so a
+   text-align on the plate would not move it. See .shop-hero__title. */
+.poster__title {
+  margin: var(--space-2xs) 0 var(--space-sm);
+  line-height: 1;
+}
+
+.poster__title .wordmark { width: min(100%, 420px); }
+
+.poster__line {
+  max-width: 34ch;
+  margin-bottom: var(--space-md);
+  font-size: var(--text-lg);
+  color: var(--on-ink-soft);
+}
+
+/* On a phone the plate and the painting stop overlapping and stack.
+   Cropping a 16:9 painting into a portrait screen left about a quarter
+   of its width — blue shop door, no shop — and the plate is tall enough
+   on 375px to cover the cat besides. Stacked, the whole scene is visible
+   and the title block sits under it, which is how a poster folds. */
+@media (max-width: 46rem) {
+  .poster {
+    display: block;
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  .poster__scene { position: static; }
+
+  .poster__scene img {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    /* The shopfront and the cat, not the lane beside them. */
+    object-position: 53% 50%;
+  }
+
+  .poster__plate {
+    max-width: none;
+    padding-block: var(--space-lg);
+    box-shadow: none;
+  }
 }

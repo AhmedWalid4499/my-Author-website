@@ -97,72 +97,6 @@
   }
 
   /* ============================================================
-     Falling sakura petals
-     Only while the hero is actually on screen, and never when the
-     visitor has asked for reduced motion.
-     ============================================================ */
-  function initPetals() {
-    var hero = document.querySelector('[data-petals]');
-    if (!hero) return;
-
-    var GLYPHS = ['✿', '❀', '✾', '❁', '✽'];
-    var MAX_LIVE = 8;
-    var timer = null;
-    var live = 0;
-
-    function spawn() {
-      if (live >= MAX_LIVE || document.hidden) return;
-      var petal = document.createElement('span');
-      petal.className = 'petal';
-      petal.setAttribute('aria-hidden', 'true');
-      petal.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-      petal.style.left = (Math.random() * 100) + '%';
-      petal.style.fontSize = (0.7 + Math.random() * 0.8) + 'rem';
-      petal.style.color = 'rgba(234,162,172,' + (0.30 + Math.random() * 0.26).toFixed(2) + ')';
-
-      var duration = 7 + Math.random() * 7;
-      petal.style.animationDuration = duration + 's';
-      petal.style.animationDelay = (Math.random() * 1.5) + 's';
-
-      hero.appendChild(petal);
-      live++;
-      window.setTimeout(function () {
-        petal.remove();
-        live--;
-      }, (duration + 2) * 1000);
-    }
-
-    function start() {
-      if (timer || reduceMotion.matches) return;
-      timer = window.setInterval(spawn, 1900);
-      for (var i = 0; i < 3; i++) window.setTimeout(spawn, i * 650);
-    }
-
-    function stop() {
-      if (!timer) return;
-      window.clearInterval(timer);
-      timer = null;
-    }
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        entries[0].isIntersecting ? start() : stop();
-      }, { threshold: 0 }).observe(hero);
-    } else {
-      start();
-    }
-
-    document.addEventListener('visibilitychange', function () {
-      document.hidden ? stop() : start();
-    });
-
-    var onMotionChange = function () { reduceMotion.matches ? stop() : start(); };
-    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', onMotionChange);
-    else if (reduceMotion.addListener) reduceMotion.addListener(onMotionChange);
-  }
-
-  
-  /* ============================================================
      Copy-to-clipboard (press kit bios)
      ============================================================ */
   function initCopy() {
@@ -216,7 +150,6 @@
   function init() {
     initNav();
     initReveal();
-    initPetals();
     initCopy();
     initYear();
   }

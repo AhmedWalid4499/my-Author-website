@@ -35,9 +35,9 @@
 <link rel="preload" href="assets/fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 
 <link rel="stylesheet" href="assets/css/fonts.css?v=e3ffbe7e">
-<link rel="stylesheet" href="assets/css/site.css?v=0dfc4f04">
+<link rel="stylesheet" href="assets/css/site.css?v=fb50c76b">
 <script>document.documentElement.classList.add('js');</script>
-<script src="assets/js/site.js?v=ea85fbab" defer></script>
+<script src="assets/js/site.js?v=ad2802b8" defer></script>
 </head>
 <body>
 
@@ -70,52 +70,46 @@
   <!-- ============================================ HERO -->
   <!-- The landing page leads with the newest book. The author's name stays in
        the header on every screen and in the page title and JSON-LD. -->
-  <section class="hero hero--book" data-petals>
-    <div class="hero__kana" aria-hidden="true">栞</div>
+  <section class="poster" aria-labelledby="poster-heading">
+    <picture class="poster__scene">
+      <source type="image/webp"
+              srcset="assets/img/promo/blue-bookmark-bookshop-800.webp 800w,
+                      assets/img/promo/blue-bookmark-bookshop-1200.webp 1200w,
+                      assets/img/promo/blue-bookmark-bookshop-1672.webp 1672w"
+              sizes="100vw">
+      <img src="assets/img/promo/blue-bookmark-bookshop-1200.jpg"
+           srcset="assets/img/promo/blue-bookmark-bookshop-800.jpg 800w,
+                   assets/img/promo/blue-bookmark-bookshop-1200.jpg 1200w,
+                   assets/img/promo/blue-bookmark-bookshop-1672.jpg 1672w"
+           sizes="100vw"
+           width="1672" height="941"
+           alt="A cobalt blue bookshop under cherry blossom, its wooden sign painted 青い栞, a long-haired cat sitting on the step beside a chalkboard, with the sea and a mountain at the end of the lane."
+           fetchpriority="high" decoding="async">
+    </picture>
 
-    <div class="wrap hero__book">
-      <div class="hero__book-cover reveal-up">
-        <span class="cover">
-          <picture>
-            <source type="image/webp"
-                    srcset="assets/img/covers/the-blue-bookmark-bookshop-300.webp 300w,
-                            assets/img/covers/the-blue-bookmark-bookshop-450.webp 450w,
-                            assets/img/covers/the-blue-bookmark-bookshop-600.webp 600w"
-                    sizes="(max-width: 860px) 58vw, 340px">
-            <img src="assets/img/covers/the-blue-bookmark-bookshop-450.jpg"
-                 srcset="assets/img/covers/the-blue-bookmark-bookshop-300.jpg 300w,
-                         assets/img/covers/the-blue-bookmark-bookshop-450.jpg 450w,
-                         assets/img/covers/the-blue-bookmark-bookshop-600.jpg 600w"
-                 sizes="(max-width: 860px) 58vw, 340px"
-                 width="1024" height="1536"
-                 alt="The cover of The Blue Bookmark Bookshop: a cobalt blue bookshop under cherry blossom, a cat on the step, the title hand-lettered across the sky."
-                 fetchpriority="high" decoding="async">
-          </picture>
-        </span>
-      </div>
-
-      <div>
-        <p class="eyebrow reveal-up">The next book</p>
-        <h1 class="hero__book-title reveal-up">
+    <div class="wrap">
+      <div class="poster__plate reveal-up">
+        <p class="eyebrow">The next book</p>
+        <h1 class="poster__title" id="poster-heading">
           <picture>
             <source type="image/webp"
                     srcset="assets/img/wordmark/blue-bookmark-bookshop-400.webp 400w,
                             assets/img/wordmark/blue-bookmark-bookshop-776.webp 776w"
-                    sizes="(max-width: 860px) 84vw, 520px">
+                    sizes="(max-width: 46rem) 74vw, 420px">
             <img class="wordmark"
                  src="assets/img/wordmark/blue-bookmark-bookshop-776.png"
                  srcset="assets/img/wordmark/blue-bookmark-bookshop-400.png 400w,
                          assets/img/wordmark/blue-bookmark-bookshop-776.png 776w"
-                 sizes="(max-width: 860px) 84vw, 520px"
+                 sizes="(max-width: 46rem) 74vw, 420px"
                  width="775" height="349"
                  alt="The Blue Bookmark Bookshop"
                  fetchpriority="high" decoding="async">
           </picture>
         </h1>
-        <p class="hero__desc reveal-up">A little bookshop that wasn’t there yesterday and won’t be there tomorrow.</p>
-        <div class="btn-row hero__actions reveal-up">
+        <p class="poster__line">A little bookshop that wasn’t there yesterday and won’t be there tomorrow.</p>
+        <div class="btn-row">
           <a class="btn btn--on-ink" href="the-blue-bookmark-bookshop.html">About the book</a>
-          <a class="btn btn--ghost" href="books.html">All the books</a>
+          <a class="btn btn--ghost-on-ink" href="books.html">All the books</a>
         </div>
       </div>
     </div>

@@ -14,3 +14,6 @@ tools/admin/contacts.csv
 tools/admin/drafts.json
 tools/admin/history.json
 tools/admin/out/
+
+# Hallmark redesign records and before/after screenshots.
+.hallmark/
