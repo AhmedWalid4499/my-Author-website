@@ -60,6 +60,11 @@
      Scroll reveal
      ============================================================ */
   function initReveal() {
+    // motion.js runs first and only claims this if GSAP actually loaded and
+    // the reader has not asked for reduced motion. Otherwise this is still
+    // the reveal, exactly as it was.
+    if (window.__motion) return;
+
     var targets = document.querySelectorAll('.fade-in');
     if (!targets.length) return;
 

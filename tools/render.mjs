@@ -252,13 +252,17 @@ function assetHash(rel) {
 function stampAssets(html) {
   const assets = ['assets/css/fonts.css', 'assets/css/site.css',
                   'assets/js/site.js', 'assets/js/quiz.js',
-                  'assets/js/recipes.js'];
+                  'assets/js/recipes.js', 'assets/js/motion.js',
+                  'assets/js/vendor/gsap.min.js',
+                  'assets/js/vendor/ScrollTrigger.min.js'];
   for (const rel of assets) {
     const h = assetHash(rel);
     if (!h) continue;
-    const file = rel.split('/').pop();
+    // Built from the whole relative path, not just the file name, so that
+    // assets/js/vendor/... is stamped as readily as assets/js/....
+    const esc = rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // Matches both the plain path and one already carrying a ?v=
-    const re = new RegExp(`((?:\\.\\./)*(?:/my-Author-website/)?assets/(?:css|js)/${file.replace('.', '\\.')})(\\?v=[0-9a-f]+)?`, 'g');
+    const re = new RegExp(`((?:\\.\\./)*(?:/my-Author-website/)?${esc})(\\?v=[0-9a-f]+)?`, 'g');
     html = html.replace(re, `$1?v=${h}`);
   }
   return html;

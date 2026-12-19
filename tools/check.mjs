@@ -260,7 +260,10 @@ for (const file of htmlFiles) {
   const BUDGET = {
     html: 90 * KB,      // largest today: 47 KB, and it inlines every recipe
     css: 90 * KB,       // largest today: 61 KB
-    js: 25 * KB,        // largest today: 12 KB
+    js: 25 * KB,        // largest today: 12 KB. Our own code only.
+    vendor: 120 * KB,   // assets/js/vendor: GSAP 72 KB + ScrollTrigger 44 KB.
+                        // Deliberately separate, so vendoring a library can
+                        // never quietly buy headroom for our own scripts.
     image: 400 * KB,    // largest reader-facing today: 352 KB
     dataUri: 2 * KB,    // an icon is fine; a photograph is not
   };
@@ -284,10 +287,13 @@ for (const file of htmlFiles) {
     }
   }
 
-  for (const dir of ['assets/css', 'assets/js']) {
+  for (const dir of ['assets/css', 'assets/js', 'assets/js/vendor']) {
     for (const name of readdirSync(path.join(ROOT, dir))) {
       const rel = `${dir}/${name}`;
-      const limit = name.endsWith('.css') ? BUDGET.css : BUDGET.js;
+      if (statSync(path.join(ROOT, rel)).isDirectory()) continue;
+      const limit = name.endsWith('.css') ? BUDGET.css
+                  : dir.endsWith('vendor') ? BUDGET.vendor
+                  : BUDGET.js;
       const bytes = size(rel);
       if (bytes > limit) note(rel, 'weight', `${kb(bytes)}, over the ${kb(limit)} budget`);
     }
