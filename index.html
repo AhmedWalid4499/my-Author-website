@@ -35,12 +35,12 @@
 <link rel="preload" href="assets/fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 
 <link rel="stylesheet" href="assets/css/fonts.css?v=e3ffbe7e">
-<link rel="stylesheet" href="assets/css/site.css?v=77583982">
+<link rel="stylesheet" href="assets/css/site.css?v=5ce88e42">
 <script>document.documentElement.classList.add('js');</script>
 <script src="assets/js/vendor/gsap.min.js?v=b2cff385" defer></script>
 <script src="assets/js/vendor/ScrollTrigger.min.js?v=c07f2876" defer></script>
 <script src="assets/js/motion.js?v=1d04ae8a" defer></script>
-<script src="assets/js/scene.js?v=fb945a53" defer></script>
+<script src="assets/js/scene.js?v=b0c85da5" defer></script>
 <script src="assets/js/site.js?v=d74ab450" defer></script>
 </head>
 <body>
@@ -74,9 +74,6 @@
   <!-- ============================================ HERO -->
   <!-- The landing page leads with the newest book. The author's name stays in
        the header on every screen and in the page title and JSON-LD. -->
-  <!-- The hero and the first book share a wrapper: the painting holds still
-       while the first book arrives over it. See scene.js. -->
-  <div class="visit">
   <section class="poster" aria-labelledby="poster-heading">
     <div class="poster__stage">
     <div class="poster__scene" data-scene>
@@ -130,8 +127,38 @@
     </div>
   </section>
 
+  <!-- ============================================ THE QUIZ, AT THE DOOR -->
+  <!-- The first question itself. Each answer opens the quiz at the second. -->
+  <section class="section" data-book="the-blue-bookmark-bookshop" aria-labelledby="door-heading">
+    <div class="wrap">
+      <div class="quiz-door">
+        <!-- gen:quiz-door -->
+        <header class="fade-in">
+          <p class="eyebrow">Which Pastry Are You?</p>
+          <h2 class="display-2 title--hand" id="door-heading">It’s raining and you have nowhere to be. You…</h2>
+          <ul class="dessert-row" aria-hidden="true">
+            <li><img src="assets/img/pastry/cheesecake-320.webp" width="320" height="320" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="assets/img/pastry/tart-320.webp" width="320" height="320" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="assets/img/pastry/millefeuille-320.webp" width="320" height="320" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="assets/img/pastry/creampuff-320.webp" width="320" height="320" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="assets/img/pastry/eclair-320.webp" width="320" height="320" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="assets/img/pastry/mug-320.webp" width="320" height="320" alt="" loading="lazy" decoding="async"></li>
+          </ul>
+        </header>
+        <ul class="answer-list fade-in">
+          <li><a class="answer" href="the-bookshop.html?first=cheesecake">Pull out a notebook and finally write down that idea</a></li>
+          <li><a class="answer" href="the-bookshop.html?first=tart">Call someone you’ve been missing</a></li>
+          <li><a class="answer" href="the-bookshop.html?first=millefeuille">Check the group chat to see what everyone else wants to do</a></li>
+          <li><a class="answer" href="the-bookshop.html?first=creampuff">Stay in, headphones on, and pretend you’re not cold</a></li>
+          <li><a class="answer" href="the-bookshop.html?first=eclair">Reorganise your shelves until they’re exactly right</a></li>
+          <li><a class="answer" href="the-bookshop.html?first=hotchocolate">Make a big pot of something warm, in case anyone drops by</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- ============================================ START HERE -->
-  <section class="section section--alt visit__next" aria-labelledby="start-here">
+  <section class="section section--alt" aria-labelledby="start-here">
     <div class="wrap">
       <div class="feature">
         <a class="book-card__link" data-turn href="from-tomorrow.html" tabindex="-1" aria-hidden="true">
@@ -165,7 +192,6 @@
       </div>
     </div>
   </section>
-  </div>
 
   <!-- ============================================ BOOKS -->
   <section class="section" aria-labelledby="books-heading">

@@ -19,7 +19,7 @@
  *
  * Run:  node tools/render.mjs        (or npm run render)
  */
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'fs';
 import { createHash } from 'crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -208,6 +208,70 @@ function quizData() {
   }
   return '\n      <script type="application/json" id="quiz-data">'
     + JSON.stringify(data) + '</script>';
+}
+
+/** The first question, on the home page. Each answer opens the quiz at the second. */
+// No <div> in here: the region ends at the first one that closes.
+function quizDoor() {
+  const q = QUIZ.questions[0];
+  const row = Object.values(QUIZ.results).map((r) =>
+    `            <li><img src="assets/img/pastry/${path.basename(r.image, '.png')}-320.webp" width="320" height="320" alt="" loading="lazy" decoding="async"></li>`);
+  const answers = q.answers.map(([text, key]) =>
+    `          <li><a class="answer" href="the-bookshop.html?first=${key}">${esc(typo(text))}</a></li>`);
+  return `
+        <header class="fade-in">
+          <p class="eyebrow">${esc(typo(QUIZ.title))}</p>
+          <h2 class="display-2 title--hand" id="door-heading">${esc(typo(q.q))}</h2>
+          <ul class="dessert-row" aria-hidden="true">
+${row.join('\n')}
+          </ul>
+        </header>
+        <ul class="answer-list fade-in">
+${answers.join('\n')}
+        </ul>`;
+}
+
+/** The lock screens, one per pastry. */
+function gifts() {
+  return '\n' + Object.entries(QUIZ.results).map(([key, r]) => `        <li>
+          <a href="assets/img/cards/${key}-wallpaper.jpg" download="blue-bookmark-${key}-wallpaper.jpg">
+            <img src="assets/img/cards/${key}-wallpaper-300.webp" width="300" height="650" alt="" loading="lazy" decoding="async">
+            <span class="visually-hidden">Download the phone wallpaper: </span>${esc(typo(r.name))}
+          </a>
+        </li>`).join('\n');
+}
+
+/**
+ * pastry/<key>.html: what a reader's shared result links to. Chat apps read
+ * the picture and the title from here; people are sent on to the quiz.
+ */
+function sharePages() {
+  return Object.entries(QUIZ.results).map(([key, r]) => {
+    const title = esc(typo(`I'm ${r.name}. Which pastry are you?`));
+    const to = `../the-bookshop.html?friend=${key}`;
+    return [`pastry/${key}.html`, `<!DOCTYPE html>
+<!-- Generated from tools/quiz.json by tools/render.mjs. Do not edit. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${SITE}/pastry/${key}.html">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="Seven questions, from The Blue Bookmark Bookshop.">
+<meta property="og:image" content="${SITE}/assets/img/cards/${key}-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${title}">
+<meta name="twitter:card" content="summary_large_image">
+<script>location.replace('${to}');</script>
+</head>
+<body><p><a href="${to}">${esc(typo(QUIZ.title))}</a></p></body>
+</html>
+`];
+  });
 }
 
 /** The tracklist is server-rendered so the page is worth reading with JS off. */
@@ -495,6 +559,8 @@ const REGIONS = {
   'cover-downloads': coverDownloads,
   'book-facts': bookFacts,
   'quiz-data': quizData,
+  'quiz-door': quizDoor,
+  'gifts': gifts,
   'recipe-data': recipeData,
   'pastry-grid': pastryGrid,
   'tracklist': tracklist,
@@ -530,7 +596,7 @@ for (const file of readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort()) 
     }
 
     const close = (name === 'footer-books' || name === 'tracklist'
-                   || name === 'bonus-tracks' || name === 'pastry-grid')
+                   || name === 'gifts' || name === 'bonus-tracks' || name === 'pastry-grid')
       ? '</ul>' : '</div>';
     // Consume everything between the marker and the closing tag, including the
     // final newline + indent, so repeated runs cannot accumulate blank lines.
@@ -557,6 +623,13 @@ for (const file of readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort()) 
   } else if (hits.length) {
     console.log(`  ${file.padEnd(26)} ${hits.join(', ')} (unchanged)`);
   }
+}
+for (const [rel, page] of sharePages()) {
+  const abs = path.join(ROOT, rel);
+  if (existsSync(abs) && readFileSync(abs, 'utf8') === page) continue;
+  if (CHECK) stale.push(rel);
+  else { mkdirSync(path.dirname(abs), { recursive: true }); writeFileSync(abs, page); console.log(`  ${rel}`); }
+  changed++;
 }
 if (CHECK) {
   if (stale.length) {

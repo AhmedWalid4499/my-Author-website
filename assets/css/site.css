@@ -1664,7 +1664,7 @@ a { color: var(--gold-deep); }
 .answer-list li:nth-child(3), .result > :nth-child(3) { animation-delay: .14s; }
 .answer-list li:nth-child(4), .result > :nth-child(4) { animation-delay: .21s; }
 .answer-list li:nth-child(n + 5), .result > :nth-child(5) { animation-delay: .28s; }
-.result > .bookmark { animation: bookmark-in .9s .45s var(--ease) both; }
+.result > .result__card { animation: bookmark-in .9s .45s var(--ease) both; }
 
 @keyframes bookmark-in {
   from { opacity: 0; clip-path: inset(0 -3rem 100%); transform: translateY(-2.5rem); }
@@ -1822,56 +1822,40 @@ a { color: var(--gold-deep); }
   color: var(--ink-soft);
 }
 
-/* The bookmark: a tall blue card with gold text and a ribbon at the top. */
-.bookmark {
-  position: relative;
-  /* Narrow and tall, so it reads as a bookmark rather than a card. */
-  max-width: 17.5rem;
-  min-height: 19rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  margin: var(--space-xl) auto 0;
-  padding: var(--space-xl) var(--space-md) var(--space-lg);
-  background: linear-gradient(170deg, #1b4677 0%, #24568f 100%);
-  border-radius: 4px 4px 3px 3px;
-  box-shadow: 6px 14px 32px rgba(8, 24, 45, .3);
-  color: var(--gold-light);
-}
-
-/* Ribbon through the top edge. */
-.bookmark__tassel {
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  translate: -50% 0;
-  width: 13px;
-  height: 30px;
-  background: linear-gradient(to bottom, var(--gold) 0%, var(--gold-light) 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
-}
-
-.bookmark__line {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-style: italic;
-  line-height: 1.75;
-  color: #f0cfa0;
-}
-
-.bookmark__chapter {
-  margin-top: auto;
-  padding-block-start: var(--space-md);
-  border-top: 1px solid rgba(240, 207, 160, .28);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: #f0cfa0;
-}
-
 .result__actions { justify-content: center; margin-top: var(--space-lg); }
 .result .form-status { text-align: center; }
+
+/* The card a reader leaves with, and the same thing for other places. */
+.result__card { width: min(15rem, 62vw); height: auto; margin: var(--space-lg) auto 0; box-shadow: var(--shadow-cover); }
+.keepsakes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-md); margin: var(--space-md) 0 0; }
+.keepsakes--start { justify-content: flex-start; }
+
+/* Things to take home: six lock screens and the printed bookmarks. */
+.gifts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-md) clamp(.75rem, 2vw, 1.75rem);
+}
+.gifts a { display: block; text-align: center; font-size: var(--text-sm); color: var(--ink-soft); }
+.gifts img { width: 100%; height: auto; margin-bottom: var(--space-xs); border-radius: 10px; box-shadow: var(--shadow-card); transition: transform .3s var(--ease); }
+.gifts a:hover img { transform: translateY(-4px); }
+
+.print-set {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-lg) clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  margin-top: var(--space-2xl);
+}
+.print-set__art { width: 100%; height: auto; }
+
+@media (max-width: 46rem) {
+  .gifts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .print-set { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Get the book */
 .get-book {
@@ -2295,10 +2279,10 @@ a { color: var(--gold-deep); }
 
 /* 19. The visit (index.html) ====================================== */
 
-/* The landing page is one visit to the shop: the street by day, in through the
-   door to the books, and the same street after dark at the foot of the page.
+/* The landing page is one visit to the shop: the street by day, the
+   quiz and the books, and the same street after dark at the foot of the page.
    Everything here is complete and still without scripting; scene.js adds the
-   door, the sign and the cat. */
+   sign and the cat. */
 
 .poster {
   display: grid;
@@ -2360,21 +2344,7 @@ a { color: var(--gold-deep); }
   color: var(--on-ink-soft);
 }
 
-.visit { position: relative; }
-.visit__next { position: relative; z-index: 1; }
 .feature__text { min-width: 0; }
-
-/* Holding the painting still costs an extra stretch of scrolling, so it is only
-   spent where scene.js is running to fill it. */
-@media (min-width: 46.01rem) and (min-height: 34rem) {
-  .gsap .poster { position: sticky; top: var(--header-h); margin-bottom: 80vh; }
-  .gsap .visit__next {
-    display: grid;
-    align-items: center;
-    min-height: calc(100vh - var(--header-h));
-    box-shadow: 0 -1.5rem 3rem rgba(44, 31, 20, .22);
-  }
-}
 
 @media (max-width: 46rem) {
   .poster { display: block; min-height: 0; }
@@ -2383,6 +2353,22 @@ a { color: var(--gold-deep); }
   .poster__plate-inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
   .poster__title .wordmark { width: min(74vw, 340px); }
 }
+
+/* The quiz's first question, asked at the door. */
+.quiz-door {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: var(--space-lg) clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+.quiz-door .dessert-row { justify-content: flex-start; flex-wrap: nowrap; }
+.quiz-door .dessert-row li { min-width: 0; }
+.quiz-door .dessert-row img { max-width: 100%; object-fit: contain; object-position: bottom; }
+.quiz-door .answer-list { margin: 0; max-width: none; }
+.quiz-door .answer { display: block; text-decoration: none; }
+.quiz-door .answer-list li { animation: none; }
+
+@media (max-width: 62rem) { .quiz-door { grid-template-columns: minmax(0, 1fr); } }
 
 /* His own sentence, set as the thing it is. */
 .statement {
@@ -2439,12 +2425,11 @@ a { color: var(--gold-deep); }
 }
 
 @media print {
-  .gsap .poster { position: static; margin-bottom: 0; }
-  .poster, .gsap .visit__next { min-height: 0; }
+  .poster { min-height: 0; }
   .poster__stage { height: 20rem; }
   .dusk__scene, .poster__piece { display: none; }
   /* Whatever was mid-move when the page was printed. */
-  [data-turn], .poster__scene, .poster__plate, .book-hero__cover { transform: none !important; }
+  [data-turn], .book-hero__cover { transform: none !important; }
 }
 
 

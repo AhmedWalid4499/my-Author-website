@@ -209,8 +209,8 @@ site is built from those two materials.
 
 ## The Bookshop page
 
-`the-bookshop.html` holds two things: the "Which Pastry Are You?" quiz and the
-playlist. Both are driven by data files, so the words live in one place:
+`the-bookshop.html` holds three things: the "Which Pastry Are You?" quiz, the
+wallpapers and bookmarks to take home, and the playlist. All are driven by data files, so the words live in one place:
 
 - `tools/quiz.json` — 7 questions, 6 results, the scoring rule, the share text
 - `tools/playlist.json` — the tracks and the moment in the book each belongs to
@@ -219,6 +219,14 @@ Run `npm run render` after editing either. The quiz data is **inlined into the
 page** at build time rather than fetched, so nothing can half-load; the
 tracklist is server-rendered so the page is still worth reading with JavaScript
 off.
+
+The quiz's first question is also asked on the home page, and each result has a
+page in `pastry/` whose only job is to give a shared link its own picture.
+`npm run render` writes both.
+
+After changing a result's name, nickname, line or chapter in `quiz.json`, also
+run `npm run cards`. It remakes the share cards, wallpapers, link previews and
+`assets/bookmarks.pdf`, and needs Google Chrome.
 
 Three things worth knowing before you change it:
 

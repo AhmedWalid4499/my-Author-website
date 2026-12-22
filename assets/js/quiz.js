@@ -1,5 +1,5 @@
 /* =============================================================
-   Which Pastry Are You?  ·  aoi-shiori.html
+   Which Pastry Are You?  ·  the-bookshop.html
 
    Data is inlined by tools/render.mjs from tools/quiz.json, so nothing is
    fetched and the quiz cannot half-load. Without JavaScript the intro panel
@@ -158,6 +158,20 @@
 
   /* ---- result ---- */
   var current = null;
+  var picture = null;    // the card as a file, for phones that can share one
+
+  function cardUrl(key, kind) { return 'assets/img/cards/' + key + '-' + kind + '.jpg'; }
+
+  /* Fetched before it is asked for: Safari only opens the share sheet straight
+     from a tap, so there is no time to fetch it then. */
+  function ready(key) {
+    picture = null;
+    if (!navigator.canShare) return;
+    fetch(cardUrl(key, 'story')).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      var f = new File([b], 'my-bookmark.jpg', { type: 'image/jpeg' });
+      if (current === key && navigator.canShare({ files: [f] })) picture = f;
+    }).catch(function () {});
+  }
 
   function showResult(key) {
     var r = DATA.results[key];
@@ -171,14 +185,24 @@
     root.querySelector('[data-result-name]').textContent = r.name;
     root.querySelector('[data-result-nickname]').textContent = r.nickname;
     root.querySelector('[data-result-description]').textContent = r.description;
-    root.querySelector('[data-result-bookmark]').textContent = r.bookmark;
-    root.querySelector('[data-result-chapter]').textContent = r.chapter;
     el.status.textContent = '';
+
+    // The pictures are made ahead of time by tools/build-cards.mjs.
+    var card = root.querySelector('[data-result-card]');
+    card.src = cardUrl(key, 'story');
+    card.alt = 'Your bookmark. ' + r.bookmark + ' ' + r.chapter;
+    [].forEach.call(root.querySelectorAll('[data-result-save]'), function (a) {
+      var kind = a.getAttribute('data-result-save');
+      a.href = cardUrl(key, kind);
+      a.download = 'blue-bookmark-' + key + '-' + kind + '.jpg';
+    });
+    ready(key);
 
     show('result');
 
     // Deep-linkable, and back/forward moves between result and quiz.
     var url = new URL(window.location.href);
+    url.search = '';
     url.searchParams.set('result', key);
     history.replaceState({ result: key }, '', url);
 
@@ -205,7 +229,7 @@
   root.querySelector('[data-result-retake]').addEventListener('click', function () {
     step = 0; picks = []; current = null;
     var url = new URL(window.location.href);
-    url.searchParams.delete('result');
+    url.search = '';
     history.replaceState({}, '', url);
     show('intro');
     root.querySelector('[data-quiz-start]').focus();
@@ -218,10 +242,13 @@
     var text = DATA.shareText
       .replace('{name}', r.name)
       .replace('{nickname}', r.nickname);
-    var url = window.location.href;
+    // Its own page per pastry, so the link unfurls with that pastry's picture.
+    var url = new URL('pastry/' + current + '.html', window.location.href).href;
 
     if (navigator.share) {
-      navigator.share({ title: DATA.title, text: text, url: url }).catch(function () {});
+      // Apps that take a picture tend to drop the link, so it goes in the text.
+      navigator.share(picture ? { files: [picture], text: text + ' ' + url }
+                              : { title: DATA.title, text: text, url: url }).catch(function () {});
       return;
     }
     var payload = text + ' ' + url;
@@ -236,143 +263,24 @@
     }
   });
 
-  /* ---- downloadable card ----
-     1080×1350 portrait, which is what Instagram wants. Drawn from the same
-     assets the page uses, so it needs no network and does not taint the
-     canvas. */
-  root.querySelector('[data-result-save]').addEventListener('click', function () {
-    var r = DATA.results[current];
-    if (!r) return;
-    el.status.textContent = 'Drawing your bookmark…';
-
-    var W = 1080, H = 1350;
-    var c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    var x = c.getContext('2d');
-
-    // Ground
-    var bg = x.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#fffdf8');
-    bg.addColorStop(1, '#f6ecdd');
-    x.fillStyle = bg;
-    x.fillRect(0, 0, W, H);
-
-    // Hairline frame
-    x.strokeStyle = 'rgba(160, 92, 34, .34)';
-    x.lineWidth = 2;
-    x.strokeRect(40, 40, W - 80, H - 80);
-
-    var art = new Image();
-    art.onload = function () { draw(art); };
-    art.onerror = function () { draw(null); };
-    art.src = img(r, 640);
-
-    function centred(text, font, fill, y, maxWidth, lineHeight) {
-      x.font = font; x.fillStyle = fill; x.textAlign = 'center';
-      var words = String(text).split(' ');
-      var lines = [], line = '';
-      for (var i = 0; i < words.length; i++) {
-        var test = line ? line + ' ' + words[i] : words[i];
-        if (x.measureText(test).width > maxWidth && line) { lines.push(line); line = words[i]; }
-        else line = test;
-      }
-      if (line) lines.push(line);
-      lines.forEach(function (l, i) { x.fillText(l, W / 2, y + i * lineHeight); });
-      return y + lines.length * lineHeight;
-    }
-
-    function draw(image) {
-      var y = 150;
-
-      if (image) {
-        var maxW = 440, maxH = 400;
-        var s = Math.min(maxW / image.naturalWidth, maxH / image.naturalHeight);
-        var w = image.naturalWidth * s, h = image.naturalHeight * s;
-        x.drawImage(image, (W - w) / 2, y, w, h);
-        y += h + 70;
-      } else {
-        y += 40;
-      }
-
-      x.font = '500 40px Georgia, serif';
-      x.fillStyle = '#a83f0b';
-      x.textAlign = 'center';
-      x.fillText('YOU ARE', W / 2, y);
-      y += 72;
-
-      y = centred(r.name, '500 72px Georgia, serif', '#2c1f14', y, W - 220, 82) + 18;
-      y = centred(r.nickname, 'italic 44px Georgia, serif', '#a83f0b', y, W - 220, 56) + 56;
-
-      // The bookmark, in the book's blue
-      var bmW = 760, bmX = (W - bmW) / 2, bmTop = y;
-      x.font = 'italic 40px Georgia, serif';
-      var words = String(r.bookmark).split(' ');
-      var lines = [], line = '';
-      for (var i = 0; i < words.length; i++) {
-        var test = line ? line + ' ' + words[i] : words[i];
-        if (x.measureText(test).width > bmW - 110 && line) { lines.push(line); line = words[i]; }
-        else line = test;
-      }
-      if (line) lines.push(line);
-      var bmH = lines.length * 56 + 150;
-
-      var g = x.createLinearGradient(bmX, bmTop, bmX, bmTop + bmH);
-      g.addColorStop(0, '#1b4677');
-      g.addColorStop(1, '#24568f');
-      x.fillStyle = g;
-      x.fillRect(bmX, bmTop, bmW, bmH);
-
-      // ribbon
-      x.fillStyle = '#c8915a';
-      x.beginPath();
-      x.moveTo(W / 2 - 13, bmTop);
-      x.lineTo(W / 2 + 13, bmTop);
-      x.lineTo(W / 2 + 13, bmTop + 44);
-      x.lineTo(W / 2, bmTop + 31);
-      x.lineTo(W / 2 - 13, bmTop + 44);
-      x.closePath();
-      x.fill();
-
-      x.fillStyle = '#f0cfa0';
-      x.font = 'italic 40px Georgia, serif';
-      lines.forEach(function (l, i) { x.fillText(l, W / 2, bmTop + 92 + i * 56); });
-
-      x.strokeStyle = 'rgba(240, 207, 160, .3)';
-      x.lineWidth = 1;
-      x.beginPath();
-      x.moveTo(bmX + 55, bmTop + bmH - 58);
-      x.lineTo(bmX + bmW - 55, bmTop + bmH - 58);
-      x.stroke();
-
-      x.font = '24px Helvetica, Arial, sans-serif';
-      x.fillStyle = 'rgba(240, 207, 160, .88)';
-      x.fillText(String(r.chapter).toUpperCase(), W / 2, bmTop + bmH - 22);
-
-      // Footer
-      x.font = 'italic 38px Georgia, serif';
-      x.fillStyle = '#5a4332';
-      x.fillText('The Blue Bookmark Bookshop', W / 2, H - 132);
-      x.font = '26px Helvetica, Arial, sans-serif';
-      x.fillStyle = '#74594a';
-      x.fillText('ahmedwalid4499.github.io/my-Author-website', W / 2, H - 86);
-
-      c.toBlob(function (blob) {
-        if (!blob) { el.status.textContent = 'Could not save the image on this browser.'; return; }
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'my-bookmark-' + current + '.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-        el.status.textContent = 'Saved. Look in your downloads.';
-      }, 'image/png');
-    }
-  });
-
   /* ---- deep link: ?result=eclair opens straight on that result ---- */
-  var wanted = new URLSearchParams(window.location.search).get('result');
-  if (wanted && DATA.results[wanted]) showResult(wanted);
+  var query = new URLSearchParams(window.location.search);
+  var wanted = query.get('result');
+  var first = query.get('first');
+  var friend = DATA.results[query.get('friend')];
+  if (wanted && DATA.results[wanted]) {
+    showResult(wanted);
+  } else if (first && DATA.results[first]) {
+    // The home page asked the first question. Carry on from the second.
+    picks = [first];
+    step = 1;
+    show('play');
+    renderQuestion();
+    root.scrollIntoView({ block: 'start', behavior: 'instant' });
+  } else if (friend) {
+    el.subtitle.textContent = 'Your friend is ' + friend.name + ', ' + friend.nickname + '. Which one are you?';
+    root.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
 
   /* ---- click-to-load embed ---- */
   var embed = document.querySelector('[data-embed]');

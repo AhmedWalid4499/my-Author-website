@@ -35,13 +35,13 @@
 <link rel="preload" href="assets/fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 
 <link rel="stylesheet" href="assets/css/fonts.css?v=e3ffbe7e">
-<link rel="stylesheet" href="assets/css/site.css?v=77583982">
+<link rel="stylesheet" href="assets/css/site.css?v=5ce88e42">
 <script>document.documentElement.classList.add('js');</script>
 <script src="assets/js/vendor/gsap.min.js?v=b2cff385" defer></script>
 <script src="assets/js/vendor/ScrollTrigger.min.js?v=c07f2876" defer></script>
 <script src="assets/js/motion.js?v=1d04ae8a" defer></script>
 <script src="assets/js/site.js?v=d74ab450" defer></script>
-<script src="assets/js/quiz.js?v=2cd35ea4" defer></script>
+<script src="assets/js/quiz.js?v=b7ab5fcc" defer></script>
 
 <script type="application/ld+json">
 {
@@ -142,9 +142,10 @@
                fetchpriority="high" decoding="async">
         </picture>
       </h1>
-      <p class="shop-hero__lede">A quiz, and the music that was playing while it was written.</p>
+      <p class="shop-hero__lede">A quiz, something to take home, and the music that was playing while it was written.</p>
       <p class="shop-hero__links">
         <a class="text-link" href="#quiz-heading">The pastry quiz</a>
+        <a class="text-link" href="#gifts-heading">Things to take home</a>
         <a class="text-link" href="#music-heading">The playlist</a>
       </p>
     </div>
@@ -200,17 +201,17 @@
             <p class="result__nickname" data-result-nickname></p>
             <p class="result__description" data-result-description></p>
 
-            <figure class="bookmark">
-              <span class="bookmark__tassel" aria-hidden="true"></span>
-              <blockquote class="bookmark__line" data-result-bookmark></blockquote>
-              <figcaption class="bookmark__chapter" data-result-chapter></figcaption>
-            </figure>
+            <img class="result__card" data-result-card src="" alt="" width="1080" height="1920" decoding="async">
 
             <div class="btn-row result__actions">
-              <button class="btn btn--primary" type="button" data-result-share>Share</button>
-              <button class="btn btn--outline" type="button" data-result-save>Save my bookmark</button>
+              <button class="btn btn--primary" type="button" data-result-share>Share my bookmark</button>
+              <a class="btn btn--outline" data-result-save="story" href="#" download>Save my bookmark</a>
               <button class="btn btn--outline" type="button" data-result-retake>Retake</button>
             </div>
+            <p class="keepsakes">
+              <a class="text-link" data-result-save="post" href="#" download>Save it as a post</a>
+              <a class="text-link" data-result-save="wallpaper" href="#" download>Save the phone wallpaper</a>
+            </p>
             <p class="form-status" data-result-status role="status" aria-live="polite"></p>
           </div>
 
@@ -234,6 +235,10 @@
               <p class="eyebrow">Get the book</p>
               <h4 class="display-4">The Blue Bookmark Bookshop</h4>
               <p class="form-note mt-md">It will be on Amazon and Goodreads. The links go live on release day.</p>
+              <p class="keepsakes keepsakes--start">
+                <a class="text-link" href="the-blue-bookmark-bookshop.html">About the book</a>
+                <a class="text-link" href="the-blue-bookmark-bookshop.html#newsletter-heading">Hear when it opens</a>
+              </p>
             </div>
           </aside>
         </div>
@@ -248,8 +253,69 @@
     </div>
   </section>
 
+  <!-- ============================================ THINGS TO TAKE HOME -->
+  <!-- Built by tools/build-cards.mjs. The words on them are the book's own. -->
+  <section class="section section--alt" aria-labelledby="gifts-heading">
+    <div class="wrap">
+      <div class="section__head section__head--center fade-in">
+        <p class="eyebrow">Free, for readers</p>
+        <h2 class="display-2 title--hand" id="gifts-heading">Things to <em>Take Home</em></h2>
+        <p class="lede">A lock screen for your phone, and six bookmarks to print and cut out.</p>
+      </div>
+      <ul class="gifts fade-in">
+        <!-- gen:gifts -->
+        <li>
+          <a href="assets/img/cards/cheesecake-wallpaper.jpg" download="blue-bookmark-cheesecake-wallpaper.jpg">
+            <img src="assets/img/cards/cheesecake-wallpaper-300.webp" width="300" height="650" alt="" loading="lazy" decoding="async">
+            <span class="visually-hidden">Download the phone wallpaper: </span>Strawberry Cheesecake
+          </a>
+        </li>
+        <li>
+          <a href="assets/img/cards/tart-wallpaper.jpg" download="blue-bookmark-tart-wallpaper.jpg">
+            <img src="assets/img/cards/tart-wallpaper-300.webp" width="300" height="650" alt="" loading="lazy" decoding="async">
+            <span class="visually-hidden">Download the phone wallpaper: </span>Blueberry Tart
+          </a>
+        </li>
+        <li>
+          <a href="assets/img/cards/millefeuille-wallpaper.jpg" download="blue-bookmark-millefeuille-wallpaper.jpg">
+            <img src="assets/img/cards/millefeuille-wallpaper-300.webp" width="300" height="650" alt="" loading="lazy" decoding="async">
+            <span class="visually-hidden">Download the phone wallpaper: </span>Mille-Feuille
+          </a>
+        </li>
+        <li>
+          <a href="assets/img/cards/creampuff-wallpaper.jpg" download="blue-bookmark-creampuff-wallpaper.jpg">
+            <img src="assets/img/cards/creampuff-wallpaper-300.webp" width="300" height="650" alt="" loading="lazy" decoding="async">
+            <span class="visually-hidden">Download the phone wallpaper: </span>Cream Puff
+          </a>
+        </li>
+        <li>
+          <a href="assets/img/cards/eclair-wallpaper.jpg" download="blue-bookmark-eclair-wallpaper.jpg">
+            <img src="assets/img/cards/eclair-wallpaper-300.webp" width="300" height="650" alt="" loading="lazy" decoding="async">
+            <span class="visually-hidden">Download the phone wallpaper: </span>Éclair
+          </a>
+        </li>
+        <li>
+          <a href="assets/img/cards/hotchocolate-wallpaper.jpg" download="blue-bookmark-hotchocolate-wallpaper.jpg">
+            <img src="assets/img/cards/hotchocolate-wallpaper-300.webp" width="300" height="650" alt="" loading="lazy" decoding="async">
+            <span class="visually-hidden">Download the phone wallpaper: </span>Hot Chocolate with a Pinch of Salt
+          </a>
+        </li>
+      </ul>
+      <div class="print-set fade-in">
+        <img class="print-set__art" src="assets/img/cards/bookmarks.webp" width="1200" height="660" alt="Three of the printed bookmarks side by side, navy with a pastry and a line from the book on each." loading="lazy" decoding="async">
+        <div>
+          <h3 class="display-3">Six bookmarks to print</h3>
+          <p class="mt-md">Two A4 pages. Print them on card at full size, cut along the dashes and add a ribbon.</p>
+          <div class="btn-row mt-md">
+            <a class="btn btn--primary" href="assets/bookmarks.pdf" download="blue-bookmark-bookshop-bookmarks.pdf">Download the bookmarks</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============================================ PLAYLIST -->
-  <section class="section section--alt" aria-labelledby="music-heading">
+  <section class="section" aria-labelledby="music-heading">
     <div class="wrap wrap--mid">
       <div class="section__head section__head--center fade-in">
         <p class="eyebrow">A playlist</p>
