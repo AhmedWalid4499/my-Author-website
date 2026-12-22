@@ -101,31 +101,39 @@
       b.type = 'button';
       b.className = 'answer';
       b.textContent = pair[0];
-      b.addEventListener('click', function () { choose(pair[1]); });
+      b.addEventListener('click', function (e) { choose(pair[1], e); });
       li.appendChild(b);
       el.answers.appendChild(li);
     });
 
     el.back.hidden = (step === 0);
-    var first = el.answers.querySelector('.answer');
-    if (first && step > 0) first.focus();
   }
 
-  function choose(key) {
+  /* The button just pressed is gone, so focus has to go somewhere. For the
+     keyboard that is the first answer; after a tap or a click it is the
+     question, so that no answer looks already chosen. detail is 0 for keys. */
+  el.question.tabIndex = -1;
+  function moveOn(e) {
+    (e.detail === 0 ? el.answers.querySelector('.answer') : el.question).focus({ preventScroll: true });
+  }
+
+  function choose(key, e) {
     picks[step] = key;
     if (step < DATA.questions.length - 1) {
       step++;
       renderQuestion();
+      moveOn(e);
     } else {
       finish();
     }
   }
 
-  el.back.addEventListener('click', function () {
+  el.back.addEventListener('click', function (e) {
     if (step === 0) return;
     step--;
     picks.length = step;
     renderQuestion();
+    moveOn(e);
   });
 
   /* ---- scoring ----
@@ -179,14 +187,19 @@
     }
   }
 
-  function finish() { showResult(score()); }
+  function finish() {
+    showResult(score());
+    var name = root.querySelector('[data-result-name]');
+    name.tabIndex = -1;
+    name.focus({ preventScroll: true });
+  }
 
   /* ---- controls ---- */
-  root.querySelector('[data-quiz-start]').addEventListener('click', function () {
+  root.querySelector('[data-quiz-start]').addEventListener('click', function (e) {
     step = 0; picks = [];
     show('play');
     renderQuestion();
-    el.answers.querySelector('.answer').focus();
+    moveOn(e);
   });
 
   root.querySelector('[data-result-retake]').addEventListener('click', function () {

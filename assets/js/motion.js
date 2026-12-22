@@ -1,159 +1,165 @@
 /* ------------------------------------------------------------------
-   Ahmed El-Bourgy — scroll choreography
+   Ahmed El-Bourgy — scroll choreography, every page
 
-   An enhancement on top of an enhancement. site.js already reveals
-   every .fade-in with an IntersectionObserver and a safety net, and
-   that still runs whenever this file does not: if GSAP fails to load,
-   if it throws, or if the reader asked for reduced motion. Nothing
-   here is load-bearing. A page with this file blocked looks exactly
-   as it did before it existed.
-
-   What it adds is sequence. The observer revealed 98 elements with one
-   identical 0.8s fade, which is a lot of motion saying nothing. These
-   are the same reveals, ordered: covers arriving one after another,
-   a heading landing before its sentence, the painting holding still
-   while the page moves over it.
+   An enhancement on top of an enhancement. site.js reveals every
+   .fade-in with an IntersectionObserver, and still does whenever this
+   file cannot: GSAP blocked, an error, or reduced motion. Nothing here
+   is load-bearing. The landing page's painting is in scene.js.
    ------------------------------------------------------------------ */
 (function () {
   'use strict';
 
   var g = window.gsap;
   var ST = window.ScrollTrigger;
-  if (!g || !ST) return;                       // site.js keeps the reveal
-
-  // Asked for less motion? Do nothing at all. site.js reveals everything
-  // immediately, and site.css forces it visible with !important besides.
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var calm = '(prefers-reduced-motion: no-preference)';
+  if (!g || !ST || !window.matchMedia(calm).matches) return;   // site.js keeps the reveal
 
   g.registerPlugin(ST);
-
-  // Tells site.js to stand down, and site.css to drop the CSS transition
-  // that would otherwise fight GSAP for the same two properties.
-  window.__motion = true;
-  document.documentElement.classList.add('gsap');
-
   g.defaults({ ease: 'power3.out', duration: .75 });
 
-  var HIDDEN = { opacity: 0, y: 22 };
-  var SHOWN = { opacity: 1, y: 0 };
+  // Tells site.js to stand down.
+  window.__motion = true;
 
-  function shownNow(els) { g.set(els, { opacity: 1, y: 0, clearProps: 'transform' }); }
+  var hidden = [];      // everything this file has set to opacity 0
 
-  function start() {
-    var all = g.utils.toArray('.fade-in');
-    if (!all.length) return;
+  function reveal() {
+    g.set('.fade-in', { opacity: 1 });
+    if (hidden.length) g.set(hidden, { opacity: 1, clearProps: 'transform' });
+  }
 
-    // Three groups, because they want different things. Anything matching
-    // none of them still gets the generic batch, so no .fade-in is ever
-    // left sitting at opacity 0.
-    var covers = all.filter(function (el) { return el.classList.contains('book-card'); });
-    var heads = all.filter(function (el) { return el.classList.contains('section__head'); });
-    var rest = all.filter(function (el) {
-      return covers.indexOf(el) === -1 && heads.indexOf(el) === -1;
+  // Groups whose contents arrive one after another, not as a single slab.
+  var GROUPS = '.section__head, .feature__text, .statement__aside, .prose, .retailers, .tracklist';
+
+  function reveals() {
+    var cards = [], rest = [];
+    g.utils.toArray('.fade-in').forEach(function (el) {
+      if (el.matches('.book-card')) cards.push(el);
+      else if (el.matches(GROUPS)) {
+        g.set(el, { opacity: 1, y: 0 });
+        rest.push.apply(rest, el.children);
+      } else rest.push(el);
     });
 
-    /* The covers. The one moment on the site with five of the same thing
-       side by side, and so the one place a stagger reads as deliberate
-       rather than as a delay. They arrive left to right, a hair of scale
-       so they settle rather than stop. */
-    ST.batch(covers, {
-      start: 'top 88%', once: true,
-      onEnter: function (batch) {
-        g.fromTo(batch,
-          { opacity: 0, y: 34, scale: .97 },
-          { opacity: 1, y: 0, scale: 1, duration: .85, stagger: { each: .085, from: 'start' } });
-      }
-    });
+    if (rest.length) {
+      hidden = hidden.concat(rest);
+      g.set(rest, { opacity: 0, y: 20 });
+      ST.batch(rest, {
+        start: 'top 96%', once: true,
+        onEnter: function (els) { g.to(els, { opacity: 1, y: 0, stagger: .08, overwrite: true }); }
+      });
+    }
 
-    /* Section heads. The block used to fade as one piece; now the label,
-       the heading and the sentence land in reading order. The head itself
-       is shown at once, since only its children move. */
-    heads.forEach(function (head) {
-      shownNow(head);
-      var bits = g.utils.toArray(head.children);
-      if (!bits.length) return;
-      g.fromTo(bits,
-        { opacity: 0, y: 16 },
-        {
-          opacity: 1, y: 0, duration: .7, stagger: .09,
-          scrollTrigger: { trigger: head, start: 'top 86%', once: true }
-        });
-    });
-
-    /* Everything else, batched so that things arriving together arrive
-       together, with just enough offset to read as a group. */
-    ST.batch(rest, {
-      start: 'top 90%', once: true,
-      onEnter: function (batch) { g.to(batch, { opacity: 1, y: 0, stagger: .07 }); }
-    });
-
-    /* The painting, held still while the page moves over it. Scrubbed, not
-       timed: it answers the scroll rather than running on its own.
-
-       The scale is the whole problem here and is deliberately small. A 16:9
-       painting in a nearly square container is fitted by its height, so it
-       has plenty of slack at the sides and none at all top or bottom: every
-       pixel of vertical travel has to be bought by scaling the image up,
-       and everything bought is cropped off the edges. At 1.14 it cost the
-       cat on the step, the chalkboard and the sea at the end of the lane.
-       1.07 with travel split either side of centre buys the same movement
-       for half the crop. Do not raise it to make the drift more obvious;
-       lower the travel instead. */
-    var mm = g.matchMedia();
-    mm.add('(min-width: 46rem)', function () {
-      var scene = document.querySelector('.poster__scene img');
-      if (!scene) return;
-      g.set(scene, { scale: 1.07, transformOrigin: 'center center' });
-      g.fromTo(scene,
-        { yPercent: -3 },
-        {
-          yPercent: 3, ease: 'none',
-          scrollTrigger: { trigger: '.poster', start: 'top top', end: 'bottom top', scrub: .6 }
-        });
-    });
-
-    /* The big background kana used to drift on a 14s loop, which is the
-       kind of motion that is only ever noticed when it is distracting.
-       Same drift, tied to the scroll instead, so it reads as depth. */
-    g.utils.toArray('.hero__kana, .book-hero__kana').forEach(function (kana) {
-      g.to(kana, {
-        yPercent: -14, ease: 'none',
-        scrollTrigger: {
-          trigger: kana.closest('.hero, .book-hero') || kana,
-          start: 'top top', end: 'bottom top', scrub: 1
+    /* Books are put on the shelf: each comes down leaning on its spine corner
+       and is stood up straight, while the board stays put. The cover's own
+       hover transition is switched off until it has landed. */
+    if (cards.length) {
+      hidden = hidden.concat(cards);
+      ST.batch(cards, {
+        start: 'top 92%', once: true,
+        onEnter: function (els) {
+          var covers = els.map(function (el) { return el.querySelector('.cover'); });
+          g.to(els, { opacity: 1, y: 0, duration: .5, stagger: .11 });
+          g.fromTo(covers,
+            { y: -34, rotation: -5, transformOrigin: '0% 100%', transition: 'none' },
+            { y: 0, rotation: 0, duration: 1, ease: 'back.out(1.5)', stagger: .11, clearProps: 'transform,transition' });
         }
+      });
+    }
+  }
+
+  /* A sentence that comes up to full ink as it is read. The words are wrapped,
+     not changed, and unwrapped again if this is ever switched off. */
+  function words() {
+    g.utils.toArray('[data-words]').forEach(function (el) {
+      var parts = el.textContent.trim().split(/\s+/);
+      el.textContent = '';
+      var spans = parts.map(function (word, i) {
+        var s = document.createElement('span');
+        s.textContent = word;
+        el.append(i ? ' ' : '', s);
+        return s;
+      });
+      hidden = hidden.concat(spans);
+      g.fromTo(spans, { opacity: .22 }, {
+        opacity: 1, ease: 'none', stagger: .12, duration: .4,
+        scrollTrigger: { trigger: el, start: 'top 86%', end: 'bottom 62%', scrub: .4 }
       });
     });
   }
 
-  function reveal() { shownNow(g.utils.toArray('.fade-in')); }
+  function depth() {
+    // The big kana behind a title moves slower than the page it is on.
+    g.utils.toArray('.hero__kana, .book-hero__kana').forEach(function (kana) {
+      g.to(kana, {
+        y: '+=90', ease: 'none',
+        scrollTrigger: {
+          trigger: kana.closest('.hero, .book-hero'), start: 'top top', end: 'bottom top', scrub: .6
+        }
+      });
+    });
 
-  function boot() {
+    // A cover turned from its spine to its face.
+    g.utils.toArray('[data-turn]').forEach(function (el) {
+      g.fromTo(el,
+        { rotationY: 42, transformPerspective: 1100, transformOrigin: '0% 50%' },
+        { rotationY: 0, ease: 'power1.out',
+          scrollTrigger: { trigger: el, start: 'top 95%', end: 'center 58%', scrub: .5 } });
+    });
+  }
+
+  // With a mouse, the cover on a book's own page tips toward the pointer.
+  function tilt() {
+    var box = document.querySelector('.book-hero__cover');
+    if (!box) return;
+    g.set(box, { transformPerspective: 900 });
+    var rx = g.quickTo(box, 'rotationX', { duration: .6 });
+    var ry = g.quickTo(box, 'rotationY', { duration: .6 });
+    function move(e) {
+      var r = box.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - .5) * 16);
+      rx((.5 - (e.clientY - r.top) / r.height) * 12);
+    }
+    function leave() { rx(0); ry(0); }
+    box.addEventListener('pointermove', move);
+    box.addEventListener('pointerleave', leave);
+    return function () {
+      box.removeEventListener('pointermove', move);
+      box.removeEventListener('pointerleave', leave);
+    };
+  }
+
+  // Everything lives in here, so switching reduced motion on mid-visit undoes it.
+  var mm = g.matchMedia();
+  mm.add(calm, function () {
+    document.documentElement.classList.add('gsap');
     try {
-      start();
+      reveals();
+      words();
+      depth();
     } catch (e) {
       // Never let a broken animation cost someone the page.
       reveal();
       if (window.console) console.warn('motion.js: ' + e.message);
     }
-  }
+    return function () {
+      document.documentElement.classList.remove('gsap');
+      g.utils.toArray('[data-words]').forEach(function (el) { el.textContent = el.textContent; });
+      hidden = [];
+      g.utils.toArray('.fade-in').forEach(function (el) { el.classList.add('is-visible'); });
+    };
+  });
+  mm.add(calm + ' and (hover: hover) and (pointer: fine)', tilt);
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-
-  // Same two guarantees site.js makes: a print shows everything, and if
-  // nothing has been revealed by the time the page has settled, show it.
+  // Two guarantees: a print shows everything, and nothing in view stays hidden.
   window.addEventListener('beforeprint', reveal);
   window.addEventListener('load', function () {
     window.setTimeout(function () {
-      var stuck = g.utils.toArray('.fade-in').filter(function (el) {
-        return window.getComputedStyle(el).opacity === '0' &&
-               el.getBoundingClientRect().top < window.innerHeight;
+      var stuck = hidden.some(function (el) {
+        var r = el.getBoundingClientRect();
+        return r.height && r.bottom > 0 && r.top < window.innerHeight * .8 &&
+               window.getComputedStyle(el).opacity === '0';
       });
-      if (stuck.length) shownNow(stuck);
-    }, 1800);
+      if (stuck) reveal();
+    }, 2500);
   });
 })();

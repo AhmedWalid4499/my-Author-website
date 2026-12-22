@@ -355,6 +355,9 @@ a { color: var(--gold-deep); }
 .wrap--mid    { --maxw: 940px; }
 
 .section { padding-block: var(--space-2xl); }
+/* A closed <dialog> sits between two tinted sections on the bookshop page, and
+   their paddings added up to an empty band. */
+.section--alt + dialog + .section--alt { padding-top: 0; background: var(--grain), var(--cream-2); }
 .section--tight { padding-block: var(--space-xl); }
 .section--alt { background: var(--wash-warm), var(--grain), var(--cream-2); }
 
@@ -365,8 +368,10 @@ a { color: var(--gold-deep); }
 .section--ink h1, .section--ink h2, .section--ink h3 { color: var(--cream); }
 .section--ink h1 em, .section--ink h2 em, .section--ink h3 em { color: var(--gold); }
 .section--ink .eyebrow { color: var(--gold); }
-.section--ink .jp { color: rgba(200, 145, 90, .9); }
-.section--ink a { color: var(--gold-light); }
+.section--ink .jp { color: var(--gold); }
+/* Not the buttons: this used to win over .btn--on-ink and set gold on gold,
+   1.74:1, on the one button the section is for. */
+.section--ink a:not(.btn) { color: var(--gold-light); }
 .section--ink .lede { color: var(--on-ink-soft); }
 .section--ink .pullquote { color: var(--on-ink-soft); border-left-color: var(--gold); }
 
@@ -630,6 +635,9 @@ a { color: var(--gold-deep); }
   color: rgba(200, 145, 90, .085);
   letter-spacing: .4rem;
   writing-mode: vertical-rl;
+  /* top: 50% leaves half the height, and two characters wrapped into two
+     columns, which reads backwards. */
+  white-space: nowrap;
   user-select: none;
   pointer-events: none;
 }
@@ -719,14 +727,18 @@ a { color: var(--gold-deep); }
   align-items: start;
 }
 
-/* A four-book grid is the one case auto-fit gets wrong: at middling widths it
-   lays out three across and strands the fourth alone on a second row. Pair
-   them two-by-two until there is room for the whole shelf in one line.
-   Browsers without :has() keep the auto-fit behaviour, which still works. */
+/* A shelf. Auto-fit strands the last book of four or five alone on its own
+   row, so these are set out by hand: four or five across when there is room,
+   and centred rows of two or three when there is not. */
 @media (min-width: 560px) {
   .books-grid:has(> .book-card:nth-child(4)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .books-grid:has(> .book-card:nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .books-grid:has(> .book-card:nth-child(5)) > .book-card { grid-column: span 2; }
+  .books-grid:has(> .book-card:nth-child(5)) > .book-card:nth-child(4) { grid-column: 2 / span 2; }
 }
 
 @media (min-width: 1024px) {
@@ -734,6 +746,25 @@ a { color: var(--gold-deep); }
     grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: var(--space-md);
   }
+  .books-grid:has(> .book-card:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .books-grid:has(> .book-card:nth-child(5)) > .book-card:nth-child(n) { grid-column: auto; }
+}
+
+/* On a phone five stacked books are five screens of scrolling. The home page
+   and the "more stories" shelves slide sideways instead, with the next book
+   showing at the edge. books.html, the full list, stays a list. */
+@media (max-width: 559.98px) {
+  .books-grid--rail {
+    display: flex;
+    gap: var(--space-md);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--space-xs) var(--gutter) var(--space-md);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
+  }
+  .books-grid--rail > .book-card { flex: 0 0 66%; margin-inline: 0; scroll-snap-align: start; }
 }
 
 .book-card {
@@ -749,6 +780,26 @@ a { color: var(--gold-deep); }
   display: block;
   text-decoration: none;
   color: inherit;
+}
+
+/* Every book stands on the same board, whatever shape its jacket is. The board
+   reaches half a column gap either side, so a row of them meets. */
+.book-card__stand {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 900 / 1436;
+}
+
+.book-card__stand > .cover { width: 100%; z-index: 1; }
+
+.book-card__stand::after {
+  content: '';
+  position: absolute;
+  inset: 100% calc(var(--space-lg) / -2) auto;
+  height: 7px;
+  background: linear-gradient(to bottom, var(--gold-light), var(--gold));
+  box-shadow: 0 6px 10px rgba(44, 31, 20, .14);
 }
 
 .cover {
@@ -804,17 +855,21 @@ a { color: var(--gold-deep); }
   box-shadow: var(--shadow-cover-hi);
 }
 
+/* Clipped to the edge of the shelf, the way a shop would, so it covers the
+   foot of the jacket and not the title. */
 .badge {
   position: absolute;
-  top: .85rem;
-  right: .85rem;
+  z-index: 3;
+  bottom: -.9rem;
+  right: .75rem;
   background: var(--cream);
   border: 1px solid var(--gold-light);
   color: var(--gold-deep);
-  font-size: .6rem;
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  letter-spacing: .1em;
   text-transform: uppercase;
-  padding: .35rem .65rem;
+  padding: .3rem .6rem;
 }
 
 .book-card__title { font-size: var(--display-4); font-weight: 400; }
@@ -829,8 +884,8 @@ a { color: var(--gold-deep); }
 /* Home page "start here" feature block. */
 .feature {
   display: grid;
-  grid-template-columns: minmax(200px, 280px) 1fr;
-  gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: clamp(2rem, 1rem + 5vw, 6rem);
   align-items: center;
 }
 
@@ -841,7 +896,7 @@ a { color: var(--gold-deep); }
 
   /* Stacked, the cover would otherwise swallow the whole viewport and push
      the heading it illustrates below the fold. */
-  .feature .book-card__link { width: 100%; max-width: 210px; }
+  .feature .book-card__link { width: 100%; max-width: 230px; }
 }
 
 
@@ -866,6 +921,9 @@ a { color: var(--gold-deep); }
   line-height: 1;
   color: rgba(200, 145, 90, .06);
   writing-mode: vertical-rl;
+  /* top: 50% leaves half the height, and two characters wrapped into two
+     columns, which reads backwards. */
+  white-space: nowrap;
   user-select: none;
   pointer-events: none;
 }
@@ -962,7 +1020,7 @@ a { color: var(--gold-deep); }
   text-align: center;
 }
 
-.keep-in-touch .lede { margin-inline: auto; }
+.keep-in-touch .lede { margin: var(--space-sm) auto 0; }
 
 .keep-in-touch__actions {
   display: flex;
@@ -1182,7 +1240,7 @@ a { color: var(--gold-deep); }
 
 .quote-card__sub {
   font-size: 1.15rem;
-  color: rgba(200, 145, 90, .85);
+  color: var(--gold);
   margin-top: var(--space-md);
   padding-top: var(--space-md);
   border-top: 1px solid rgba(200, 145, 90, .18);
@@ -1194,7 +1252,7 @@ a { color: var(--gold-deep); }
   font-style: normal;
   font-size: var(--text-sm);
   letter-spacing: .22em;
-  color: rgba(200, 145, 90, .9);
+  color: var(--gold);
   margin-top: var(--space-xs);
 }
 
@@ -1315,6 +1373,7 @@ a { color: var(--gold-deep); }
 
   *, *::before, *::after {
     animation-duration: .001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
     scroll-behavior: auto !important;
@@ -1597,6 +1656,20 @@ a { color: var(--gold-deep); }
 }
 
 @keyframes quiz-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Each question deals its answers out; the result is handed over in order, and
+   the bookmark is drawn down out of the book last. */
+.answer-list li, .result > * { animation: quiz-in .5s var(--ease) both; }
+.answer-list li:nth-child(2), .result > :nth-child(2) { animation-delay: .07s; }
+.answer-list li:nth-child(3), .result > :nth-child(3) { animation-delay: .14s; }
+.answer-list li:nth-child(4), .result > :nth-child(4) { animation-delay: .21s; }
+.answer-list li:nth-child(n + 5), .result > :nth-child(5) { animation-delay: .28s; }
+.result > .bookmark { animation: bookmark-in .9s .45s var(--ease) both; }
+
+@keyframes bookmark-in {
+  from { opacity: 0; clip-path: inset(0 -3rem 100%); transform: translateY(-2.5rem); }
+  to   { opacity: 1; clip-path: inset(-1rem -3rem -4rem); transform: none; }
+}
 
 .quiz__subtitle { margin-inline: auto; }
 /* The dessert art has transparent margin at the bottom, so a gap that measures
@@ -1894,7 +1967,7 @@ a { color: var(--gold-deep); }
 }
 
 .track__body { display: grid; gap: .1rem; }
-.track__title { font-family: var(--font-display); font-size: var(--display-4); color: var(--ink); }
+.track__title { font-family: 'Cormorant Garamond', var(--font-jp); font-size: var(--display-4); color: var(--ink); }
 .track__artist { font-size: var(--text-sm); color: var(--ink-mute); }
 
 .track__moment {
@@ -2142,7 +2215,7 @@ a { color: var(--gold-deep); }
   font-family: var(--font-display);
   font-size: var(--display-4);
   line-height: 1.2;
-  color: var(--gold);
+  color: var(--accent-ink, var(--ember));
 }
 
 /* Hare gets the last word. */
@@ -2220,100 +2293,185 @@ a { color: var(--gold-deep); }
 }
 
 
-/* 19. The poster hero (index.html) ================================= */
+/* 19. The visit (index.html) ====================================== */
 
-/* The shopfront painting at full fidelity, and the words on a plate of
-   the same paper as the page, laid over its base — a publisher's title
-   block, which is how a poster carries type over a picture.
-
-   the-bookshop.html dims this same painting to 2 KB of blur under an
-   80% scrim (section 15) because its text sits ON the image. Here
-   nothing does, so the painting is shown as painted. */
+/* The landing page is one visit to the shop: the street by day, in through the
+   door to the books, and the same street after dark at the foot of the page.
+   Everything here is complete and still without scripting; scene.js adds the
+   door, the sign and the cat. */
 
 .poster {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  align-items: end;
-  /* The header is sticky, so it takes its height out of the first screen.
-     Subtracting it is what makes the hero exactly one screen tall rather
-     than one screen plus a header (44c). */
-  min-height: min(calc(100dvh - var(--header-h)), 940px);
-  padding-block: var(--space-2xl);
-  /* Shows through while the painting decodes, and behind its edges on
-     aspect ratios the crop cannot fill. */
+  grid-template-rows: minmax(17rem, 1fr) auto;
+  /* The header is sticky, so it takes its height out of the first screen. */
+  min-height: calc(100dvh - var(--header-h));
   background: var(--ink-blue);
   overflow: clip;
 }
 
-.poster__scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+/* The painting has the top of the screen to itself. The title used to lie over
+   it, on a plate that covered the chalkboard, half the window and, on anything
+   narrower than a laptop, the cat. */
+.poster__stage { position: relative; container-type: size; }
+
+/* object-fit: cover, done by hand, because scene.js lays pieces over the
+   painting and they have to land on it at every size. */
+.poster__scene { position: absolute; inset: 0; }
+.poster__scene img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; }
+
+@supports (width: 1cqw) {
+  .poster__scene {
+    --w: max(100cqw, 100cqh * 1672 / 941);
+    inset: auto;
+    width: var(--w);
+    aspect-ratio: 1672 / 941;
+    left: calc((100cqw - var(--w)) * .6);
+    top: calc((100cqh - var(--w) * 941 / 1672) * .6);
+  }
 }
 
-.poster__scene img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* The shop and the cat sit centre-right of the frame; hold them when
-     a narrow viewport crops the sides away. */
-  object-position: 58% 42%;
-}
+.poster__scene .poster__piece { position: absolute; }
 
-/* The plate is ink, not paper. The lettering is a painted image whose
-   strokes are cream and pink: it was drawn for the cobalt hero and is
-   nearly invisible on cream. Every value below is the one already
-   verified against --ink-blue (--sky 9.1:1, --on-ink-soft 7.3:1). */
+/* The plate is ink, not paper: the lettering is painted in cream and pink. */
 .poster__plate {
-  max-width: 34rem;
-  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  position: relative;
+  z-index: 1;
+  padding-block: var(--space-md);
   background: var(--ink-blue);
   box-shadow: var(--shadow-plate);
 }
 
-.poster__plate .eyebrow { color: var(--sky); }
-
-/* The lettering is an image, and images are display:block here, so a
-   text-align on the plate would not move it. See .shop-hero__title. */
-.poster__title {
-  margin: var(--space-2xs) 0 var(--space-sm);
-  line-height: 1;
+.poster__plate-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
 }
 
-.poster__title .wordmark { width: min(100%, 420px); }
+.poster__plate .eyebrow { color: var(--sky); margin-bottom: 0; }
+.poster__title { line-height: 1; }
+.poster__title .wordmark { width: clamp(230px, 27vw, 350px); }
 
 .poster__line {
   max-width: 34ch;
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-sm);
   font-size: var(--text-lg);
+  line-height: 1.6;
   color: var(--on-ink-soft);
 }
 
-/* On a phone the plate and the painting stop overlapping and stack.
-   Cropping a 16:9 painting into a portrait screen left about a quarter
-   of its width — blue shop door, no shop — and the plate is tall enough
-   on 375px to cover the cat besides. Stacked, the whole scene is visible
-   and the title block sits under it, which is how a poster folds. */
+.visit { position: relative; }
+.visit__next { position: relative; z-index: 1; }
+.feature__text { min-width: 0; }
+
+/* Holding the painting still costs an extra stretch of scrolling, so it is only
+   spent where scene.js is running to fill it. */
+@media (min-width: 46.01rem) and (min-height: 34rem) {
+  .gsap .poster { position: sticky; top: var(--header-h); margin-bottom: 80vh; }
+  .gsap .visit__next {
+    display: grid;
+    align-items: center;
+    min-height: calc(100vh - var(--header-h));
+    box-shadow: 0 -1.5rem 3rem rgba(44, 31, 20, .22);
+  }
+}
+
 @media (max-width: 46rem) {
-  .poster {
-    display: block;
-    min-height: 0;
-    padding-block: 0;
-  }
+  .poster { display: block; min-height: 0; }
+  .poster__stage { aspect-ratio: 4 / 3; overflow: clip; }
+  .poster__plate { padding-block: var(--space-md) var(--space-lg); box-shadow: none; }
+  .poster__plate-inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .poster__title .wordmark { width: min(74vw, 340px); }
+}
 
-  .poster__scene { position: static; }
+/* His own sentence, set as the thing it is. */
+.statement {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--space-lg) clamp(2rem, 6vw, 6rem);
+  align-items: end;
+}
 
-  .poster__scene img {
-    height: auto;
-    aspect-ratio: 4 / 3;
-    /* The shopfront and the cat, not the lane beside them. */
-    object-position: 53% 50%;
-  }
+.statement__lead {
+  font-family: var(--font-display);
+  font-size: var(--display-2);
+  line-height: 1.22;
+  color: var(--ink);
+  text-wrap: balance;
+}
 
-  .poster__plate {
-    max-width: none;
-    padding-block: var(--space-lg);
-    box-shadow: none;
+.statement__aside p { line-height: 1.85; }
+
+@media (max-width: 760px) {
+  .statement { grid-template-columns: minmax(0, 1fr); }
+  .statement__lead { font-size: var(--display-3); }
+}
+
+/* The street again, lamps lit. Night is the resting state; the daylight copy on
+   top of it only shows while scene.js is fading it out. */
+.dusk { position: relative; isolation: isolate; overflow: clip; }
+.dusk__scene { position: relative; z-index: -1; }
+.dusk__scene img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; }
+.dusk__scene .dusk__day { position: absolute; inset: 0; opacity: 0; }
+
+@media (min-width: 62rem) {
+  .dusk { display: grid; align-items: center; min-height: min(80vh, 46rem); }
+  .dusk__scene {
+    position: absolute;
+    inset: 0 0 0 36%;
+    -webkit-mask: linear-gradient(to right, transparent, #000 34%);
+            mask: linear-gradient(to right, transparent, #000 34%);
   }
+  .dusk .keep-in-touch { margin-inline: 0; max-width: 27rem; text-align: start; }
+  .dusk .keep-in-touch__actions { justify-content: flex-start; }
+}
+
+@media (max-width: 61.99rem) {
+  .dusk { padding-top: 0; }
+  .dusk__scene {
+    aspect-ratio: 3 / 2;
+    max-height: 26rem;
+    width: 100%;
+    margin-bottom: var(--space-md);
+    -webkit-mask: linear-gradient(to top, transparent, #000 30%);
+            mask: linear-gradient(to top, transparent, #000 30%);
+  }
+}
+
+@media print {
+  .gsap .poster { position: static; margin-bottom: 0; }
+  .poster, .gsap .visit__next { min-height: 0; }
+  .poster__stage { height: 20rem; }
+  .dusk__scene, .poster__piece { display: none; }
+  /* Whatever was mid-move when the page was printed. */
+  [data-turn], .poster__scene, .poster__plate, .book-hero__cover { transform: none !important; }
+}
+
+
+/* 20. From one page to the next =================================== */
+
+/* A book's cover travels from the shelf to its own page and back. Browsers
+   without cross-page transitions just load the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  .site-header { view-transition-name: site-header; }
+
+  .book-card[data-book="from-tomorrow"] .cover,
+  [data-book="from-tomorrow"] .book-hero__cover .cover { view-transition-name: book-from-tomorrow; }
+  .book-card[data-book="sakura-slice-cafe"] .cover,
+  [data-book="sakura-slice-cafe"] .book-hero__cover .cover { view-transition-name: book-sakura; }
+  .book-card[data-book="the-perfect-sunrise"] .cover,
+  [data-book="the-perfect-sunrise"] .book-hero__cover .cover { view-transition-name: book-sunrise; }
+  .book-card[data-book="when-you-were-there"] .cover,
+  [data-book="when-you-were-there"] .book-hero__cover .cover { view-transition-name: book-there; }
+  .book-card[data-book="the-blue-bookmark-bookshop"] .cover,
+  [data-book="the-blue-bookmark-bookshop"] .book-hero__cover .cover { view-transition-name: book-bookshop; }
+
+  /* The page a cover opens onto says its lines in order. */
+  .book-hero__cover + div > * { animation: reveal-up .8s var(--ease) both; }
+  .book-hero__cover + div > :nth-child(2) { animation-delay: .08s; }
+  .book-hero__cover + div > :nth-child(3) { animation-delay: .16s; }
+  .book-hero__cover + div > :nth-child(4) { animation-delay: .24s; }
+  .book-hero__cover + div > :nth-child(n + 5) { animation-delay: .32s; }
 }

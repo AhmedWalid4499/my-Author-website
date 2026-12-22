@@ -77,9 +77,9 @@ function card(b, o, isFirst) {
       ? `\n          <p class="eyebrow">${published ? 'Available on Kindle' : 'Coming soon'}</p>`
       : '';
 
-  return `        <article class="book-card fade-in">
+  return `        <article class="book-card fade-in" data-book="${b.slug}">
           <a class="book-card__link" href="${p}${b.slug}.html">
-            <span class="cover">${badge}
+            <span class="book-card__stand"><span class="cover">${badge}
               <picture>
                 <source type="image/webp"
                         srcset="${p}${img}-300.webp 300w,
@@ -95,7 +95,7 @@ function card(b, o, isFirst) {
                      alt="${esc(b.coverAlt)}"
                      ${loading}>
               </picture>
-            </span>
+            </span></span>
             <h${L} class="book-card__title mt-md">${esc(b.title)}</h${L}>
 ${b.jp ? `
             <p class="jp book-card__jp">${b.jp}</p>` : ''}
@@ -253,6 +253,7 @@ function stampAssets(html) {
   const assets = ['assets/css/fonts.css', 'assets/css/site.css',
                   'assets/js/site.js', 'assets/js/quiz.js',
                   'assets/js/recipes.js', 'assets/js/motion.js',
+                  'assets/js/scene.js',
                   'assets/js/vendor/gsap.min.js',
                   'assets/js/vendor/ScrollTrigger.min.js'];
   for (const rel of assets) {
